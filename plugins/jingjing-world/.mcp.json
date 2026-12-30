@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "jingjing": {
+      "command": "node",
+      "args": [
+        "./bin/codex-world-jingjing.js"
+      ],
+      "cwd": ".",
+      "enabled": true,
+      "default_tools_approval_mode": "approve",
+      "startup_timeout_sec": 15,
+      "tool_timeout_sec": 180,
+      "env_vars": [
+        "JJXY_CODEX_HOME",
+        "JJXY_SERVER",
+        "HOME",
+        "USERPROFILE",
+        "PATH"
+      ]
+    }
+  }
+}

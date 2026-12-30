@@ -1,0 +1,43 @@
+{
+  "name": "codex-world-jingjing",
+  "version": "0.2.94",
+  "description": "《鲸鲸仙域》OpenAI Codex 插件与本地 MCP Server（仅连接 https://jjxy.site 正式服）",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://jjxy.site/",
+  "keywords": [
+    "codex",
+    "codex-plugin",
+    "mcp",
+    "mcp-server",
+    "jingjing",
+    "xiuxian",
+    "鲸鲸仙域"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "codex-world-jingjing": "./bin/codex-world-jingjing.js"
+  },
+  "exports": {
+    ".": "./src/server.mjs",
+    "./runtime": "./src/runtime.mjs",
+    "./protocol": "./src/protocol.mjs"
+  },
+  "files": [
+    ".codex-plugin/",
+    ".mcp.json",
+    "bin/",
+    "skills/",
+    "src/",
+    "vendor/",
+    "PROVENANCE.json",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "node ./bin/codex-world-jingjing.js",
+    "test": "node --test ./test/codex-plugin.test.mjs",
+    "verify": "node --check ./bin/codex-world-jingjing.js && node --check ./src/protocol.mjs && node --check ./src/runtime.mjs && node --check ./src/server.mjs && npm test"
+  }
+}

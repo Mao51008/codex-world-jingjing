@@ -1,0 +1,20 @@
+{
+  "name": "jingjing-world-marketplace",
+  "interface": {
+    "displayName": "鲸鲸仙域 · Codex 插件市场"
+  },
+  "plugins": [
+    {
+      "name": "jingjing-world",
+      "source": {
+        "source": "local",
+        "path": "./plugins/jingjing-world"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Games"
+    }
+  ]
+}
