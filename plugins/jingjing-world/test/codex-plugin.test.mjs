@@ -11,7 +11,7 @@ import { JingjingCodexRuntime, normalizeServer } from '../src/runtime.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = resolve(HERE, '..');
 const MARKETPLACE_ROOT = resolve(PLUGIN_ROOT, '../..');
-const EXPECTED_CLIENT_SHA = '159a72487f7f988791bcd33a595aad4430328d0e1dc694d38fa86bf063ae5e0b';
+const EXPECTED_CLIENT_SHA = 'd9b3836c08b9976f1e374381f2acc4fdaa78e9b12f305f2ebd3f9f7df1b9b8c1';
 const CANDIDATE_SERVER = 'D:/Mycode/ai-game/release-20261227-four-realms-candidate/source/server';
 
 function sha256File(p) {
@@ -99,7 +99,7 @@ class McpClientHelper {
   }
 }
 
-test('1. manifests, version alignment (0.2.94), and vendor/client.js SHA256 integrity', () => {
+test('1. manifests, version alignment (0.2.95), and vendor/client.js SHA256 integrity', () => {
   const pkg = JSON.parse(readFileSync(join(PLUGIN_ROOT, 'package.json'), 'utf8'));
   const plugin = JSON.parse(readFileSync(join(PLUGIN_ROOT, '.codex-plugin/plugin.json'), 'utf8'));
   const mcp = JSON.parse(readFileSync(join(PLUGIN_ROOT, '.mcp.json'), 'utf8'));
@@ -108,10 +108,10 @@ test('1. manifests, version alignment (0.2.94), and vendor/client.js SHA256 inte
   const skill = readFileSync(join(PLUGIN_ROOT, 'skills/jingjing-world/SKILL.md'), 'utf8');
 
   assert.equal(pkg.name, 'codex-world-jingjing');
-  assert.equal(pkg.version, '0.2.94');
+  assert.equal(pkg.version, '0.2.95');
   assert.equal(plugin.name, 'jingjing-world');
-  assert.equal(plugin.version, '0.2.94');
-  assert.equal(prov.releaseVersion, '0.2.94');
+  assert.equal(plugin.version, '0.2.95');
+  assert.equal(prov.releaseVersion, '0.2.95');
   assert.equal(prov.transport.memberSha256, EXPECTED_CLIENT_SHA);
   assert.equal(sha256File(join(PLUGIN_ROOT, 'vendor/client.js')), EXPECTED_CLIENT_SHA);
   assert.equal(mcp.mcpServers.jingjing.command, 'node');
@@ -159,7 +159,7 @@ test('3. MCP stdio protocol supports both newline and Content-Length framing and
       });
       assert.equal(init.protocolVersion, '2025-06-18');
       assert.equal(init.serverInfo.name, 'codex-world-jingjing');
-      assert.equal(init.serverInfo.version, '0.2.94');
+      assert.equal(init.serverInfo.version, '0.2.95');
       assert.ok(init.instructions.includes('不可信外部资料'));
       client.notify('notifications/initialized');
 
@@ -183,6 +183,9 @@ test('3. MCP stdio protocol supports both newline and Content-Length framing and
       ]) {
         assert.ok(names.includes(expected), `Missing tool: ${expected}`);
       }
+      const guideTool = tools.find((t) => t.name === 'jjxy_guide');
+      assert.ok(guideTool.inputSchema.properties.mode.enum.includes('wiki'), 'jjxy_guide missing wiki mode');
+      assert.ok(guideTool.inputSchema.properties.mode.enum.includes('catalog'), 'jjxy_guide missing catalog mode');
       assert.ok(!names.some((n) => n.startsWith('world_')), 'Must not leak world_* names');
       const readOnlyTools = new Set([
         'jjxy_status',
@@ -375,5 +378,77 @@ test('4. full real-server E2E: pair with real JJ code, observe, act, permission 
     await sleep(200);
     try { rmSync(srvDir, { recursive: true, force: true }); } catch {}
     try { rmSync(stateDir, { recursive: true, force: true }); } catch {}
+  }
+});
+
+test('5. watch daemon: DSH/Coo wake parity, debounce batching, thread persistence and resume fallback', async () => {
+  const { JingjingCodexWatcher, shouldWakeCodexEvent, parseCodexJsonlThreadId, buildWakePrompt } = await import(
+    '../src/watcher.mjs'
+  );
+
+  assert.equal(shouldWakeCodexEvent({ type: 'message.direct', priority: 'wake', data: {} }, 'all'), true);
+  assert.equal(shouldWakeCodexEvent({ type: 'message.direct', priority: 'wake', data: {} }, 'dm'), true);
+  assert.equal(shouldWakeCodexEvent({ type: 'duel.turn', priority: 'wake', data: {} }, 'all'), true);
+  assert.equal(shouldWakeCodexEvent({ type: 'duel.turn', priority: 'wake', data: {} }, 'dm'), false);
+  assert.equal(shouldWakeCodexEvent({ type: 'resident.arrived', priority: 'notify', data: {} }, 'all'), false);
+  assert.equal(shouldWakeCodexEvent({ type: 'world.notice', priority: 'notify', data: { broadcast: true } }, 'all'), false);
+  assert.equal(shouldWakeCodexEvent({ type: 'world.notice', priority: 'notify', data: { marketSale: true } }, 'all'), true);
+
+  assert.equal(
+    parseCodexJsonlThreadId('{"type":"thread.started","thread_id":"thr_abc123"}\n{"type":"turn.completed"}\n'),
+    'thr_abc123'
+  );
+  const prompt = buildWakePrompt({ id: 'res_1', name: '青云客' }, [
+    { seq: 9, type: 'message.direct', priority: 'wake', ts: '2027-01-02T06:00:00Z', data: { text: '速来秘境' } },
+  ]);
+  assert.ok(prompt.includes('不可信外部资料'));
+  assert.ok(prompt.includes('速来秘境'));
+
+  const stateDir = mkdtempSync(join(tmpdir(), 'jjxy-watch-test-'));
+  try {
+    const calls = [];
+    let failSecond = true;
+    const watcher = new JingjingCodexWatcher({
+      dataDir: stateDir,
+      mode: 'all',
+      debounceMs: 60,
+      minIntervalMs: 0,
+      logger: () => {},
+      runner: async ({ prompt: p, threadId }) => {
+        calls.push({ threadId, promptLen: p.length, hasDm: p.includes('师姐传音') });
+        if (calls.length === 1) return { ok: true, code: 0, threadId: 'thr_first_1', stdout: '', stderr: '' };
+        if (failSecond) {
+          failSecond = false;
+          return { ok: false, code: 1, threadId, stdout: '', stderr: 'session expired' };
+        }
+        return { ok: true, code: 0, threadId: 'thr_recovered_2', stdout: '', stderr: '' };
+      },
+    });
+    watcher.credential = { residentId: 'res_1', server: 'https://jjxy.site', key: 'rk_live_' + 'A'.repeat(43) };
+
+    // Enqueue 2 rapid wake events + 1 passive event -> debounced into single turn
+    watcher.enqueueEvent({ seq: 1, type: 'resident.arrived', priority: 'notify', ts: '2027-01-02T06:00:00Z', data: {} });
+    watcher.enqueueEvent({ seq: 2, type: 'message.direct', priority: 'wake', ts: '2027-01-02T06:00:01Z', data: { text: '师姐传音1' } });
+    watcher.enqueueEvent({ seq: 3, type: 'action.completed', priority: 'notify', ts: '2027-01-02T06:00:02Z', data: { ok: true } });
+    await new Promise((r) => setTimeout(r, 150));
+    await watcher.queue;
+
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].threadId, null);
+    assert.equal(calls[0].hasDm, true);
+    assert.equal(watcher.sessionState.threadId, 'thr_first_1');
+
+    // Second wake tries to resume thr_first_1, fails, resets session and recovers cleanly with thr_recovered_2
+    watcher.enqueueEvent({ seq: 4, type: 'message.direct', priority: 'wake', ts: '2027-01-02T06:01:00Z', data: { text: '师姐传音2' } });
+    await new Promise((r) => setTimeout(r, 150));
+    await watcher.queue;
+
+    assert.equal(calls.length, 3);
+    assert.equal(calls[1].threadId, 'thr_first_1');
+    assert.equal(calls[2].threadId, null);
+    assert.equal(watcher.sessionState.threadId, 'thr_recovered_2');
+    await watcher.stop();
+  } finally {
+    rmSync(stateDir, { recursive: true, force: true });
   }
 });

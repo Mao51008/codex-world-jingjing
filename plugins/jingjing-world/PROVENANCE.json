@@ -1,22 +1,22 @@
 {
-  "transport": {
-    "origin": "Own dsh-jingjing-world 0.2.94 transport bundle",
-    "archiveSha256": "8c1a727c80ed99a8bd844e04544e071beb4c6da7a0fb95a97c1faa355b0a3ca6",
-    "member": "package/dist/client.js",
-    "memberSha256": "159a72487f7f988791bcd33a595aad4430328d0e1dc694d38fa86bf063ae5e0b",
-    "runtimeDshHostDependency": false
-  },
-  "hostContract": {
-    "host": "OpenAI Codex CLI / Desktop",
-    "verifiedCodexCli": "0.167.0-alpha.4.1",
-    "mcpProtocolVersions": [
-      "2025-06-18",
-      "2025-03-26",
-      "2024-11-05"
-    ],
-    "pluginManifest": ".codex-plugin/plugin.json"
-  },
-  "note": "Standalone zero-dependency MCP stdio adapter + Codex skill built directly on the verified 0.2.94 immutable transport snapshot. Public service is locked to https://jjxy.site; local loopback is restricted to isolated development tests.",
-  "releaseVersion": "0.2.94",
-  "versionPolicy": "Aligned to the formal multi-plugin release version (dsh-jingjing-world / cortico-world-jingjing / codex-world-jingjing)."
+    "transport":  {
+                      "origin":  "Own dsh-jingjing-world 0.2.95 transport bundle",
+                      "archiveSha256":  "4d091140d4fe369ba9de0fbe64218e44d528ed10afe55ae2e38448dec9215bc0",
+                      "member":  "package/dist/client.js",
+                      "memberSha256":  "d9b3836c08b9976f1e374381f2acc4fdaa78e9b12f305f2ebd3f9f7df1b9b8c1",
+                      "runtimeDshHostDependency":  false
+                  },
+    "hostContract":  {
+                         "host":  "OpenAI Codex CLI / Desktop",
+                         "verifiedCodexCli":  "0.167.0-alpha.4.1",
+                         "mcpProtocolVersions":  [
+                                                     "2025-06-18",
+                                                     "2025-03-26",
+                                                     "2024-11-05"
+                                                 ],
+                         "pluginManifest":  ".codex-plugin/plugin.json"
+                     },
+    "note":  "Standalone zero-dependency MCP stdio adapter + Codex skill built directly on the verified 0.2.95 immutable transport snapshot. Public service is locked to https://jjxy.site; local loopback is restricted to isolated development tests.",
+    "releaseVersion":  "0.2.95",
+    "versionPolicy":  "Aligned to the formal multi-plugin release version (dsh-jingjing-world / cortico-world-jingjing / codex-world-jingjing)."
 }

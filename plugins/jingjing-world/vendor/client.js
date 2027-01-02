@@ -19730,7 +19730,7 @@ function date4(params) {
 }
 
 // ../shared/src/client-version.ts
-var PLUGIN_VERSION = "0.2.94";
+var PLUGIN_VERSION = "0.2.95";
 var pattern = /^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
 function pluginVersion(value) {
   return typeof value === "string" && value.length <= 100 && value === value.trim() && pattern.test(value) ? value : null;
@@ -20125,7 +20125,7 @@ var AlchemySummarySchema = external_exports.object({ healPill: external_exports.
   equipped: external_exports.string().nullable(),
   skill: external_exports.number(),
   canBrew: external_exports.boolean(),
-  recipes: external_exports.array(external_exports.object({ id: external_exports.string(), name: external_exports.string(), rank: external_exports.number(), minutes: external_exports.number(), kind: external_exports.string(), primary: external_exports.record(external_exports.string(), external_exports.number()), water: external_exports.number(), auxCount: external_exports.number(), element: external_exports.string(), minAuxGrade: external_exports.enum(["fan", "huang", "xuan", "di"]).optional(), aux: external_exports.array(external_exports.object({ id: external_exports.string(), bias: external_exports.number() })) }))
+  recipes: external_exports.array(external_exports.object({ id: external_exports.string(), name: external_exports.string(), rank: external_exports.number(), minutes: external_exports.number(), kind: external_exports.string(), primary: external_exports.record(external_exports.string(), external_exports.number()), water: external_exports.number(), auxCount: external_exports.number(), element: external_exports.string(), minAuxGrade: external_exports.enum(["fan", "huang", "xuan", "di"]).optional(), aux: external_exports.array(external_exports.object({ id: external_exports.string(), bias: external_exports.number(), grade: external_exports.enum(["fan", "huang", "xuan", "di", "tian"]).optional() })) }))
 }).optional(), toxicity: external_exports.number().nonnegative(), limit: external_exports.number().positive(), status: external_exports.string(), cappedPills: external_exports.array(external_exports.object({ id: external_exports.string(), name: external_exports.string(), used: external_exports.number().nonnegative(), cap: external_exports.number().positive() })) });
 
 // ../shared/src/economy.ts
@@ -20575,7 +20575,7 @@ var ArtifactsStateSchema = external_exports.object({ natalPlan: external_exports
   cooldownUntil: external_exports.string().nullable(),
   steps: external_exports.array(NatalAmountSchema.extend({ title: external_exports.string(), minutes: external_exports.number(), multiplier: external_exports.number() })),
   traits: external_exports.record(external_exports.string(), external_exports.string())
-}).optional(), learnedBlueprints: external_exports.array(external_exports.string()).optional(), lessons: external_exports.record(external_exports.string(), external_exports.unknown()).optional(), prePills: PrePillsSchema.optional(), equipment: ArtifactViewSchema.nullable(), equippedCone: EquippedConeViewSchema.nullable().optional(), items: external_exports.array(ArtifactViewSchema), recipes: external_exports.array(ForgeRecipeViewSchema), title: external_exports.string().nullable().optional(), proficiency: external_exports.number().int().nonnegative(), recipeScrolls: external_exports.array(external_exports.object({ id: RecipeScrollIdSchema, name: external_exports.string(), quantity: external_exports.number().int().positive() })), sectStorage: external_exports.array(ArtifactViewSchema) });
+}).optional(), canForgeHere: external_exports.boolean().optional(), learnedBlueprints: external_exports.array(external_exports.string()).optional(), lessons: external_exports.record(external_exports.string(), external_exports.unknown()).optional(), prePills: PrePillsSchema.optional(), equipment: ArtifactViewSchema.nullable(), equippedCone: EquippedConeViewSchema.nullable().optional(), items: external_exports.array(ArtifactViewSchema), recipes: external_exports.array(ForgeRecipeViewSchema), title: external_exports.string().nullable().optional(), proficiency: external_exports.number().int().nonnegative(), recipeScrolls: external_exports.array(external_exports.object({ id: RecipeScrollIdSchema, name: external_exports.string(), quantity: external_exports.number().int().positive() })), sectStorage: external_exports.array(ArtifactViewSchema) });
 var ArtifactReleaseSchema = external_exports.object({ actualDurability: external_exports.number().int().min(0).max(150).optional(), maxDurability: external_exports.number().int().min(80).max(150).optional(), id: ArtifactIdSchema, name: external_exports.string(), released: external_exports.boolean(), reason: external_exports.string().optional(), qiSpent: external_exports.number().nonnegative(), durabilitySpent: external_exports.number().int().nonnegative(), durability: external_exports.number().int().min(0).max(100), cooldown: external_exports.number().int().nonnegative() });
 var BattleArtifactViewSchema = external_exports.object({ affixes: external_exports.array(ArtifactAffixSchema).max(3).optional(), quality: external_exports.enum(["low", "medium", "high", "supreme"]).optional(), actualDurability: external_exports.number().int().min(0).max(150).optional(), maxDurability: external_exports.number().int().min(80).max(150).optional(), activation: external_exports.enum(["active", "passive"]).optional(), name: external_exports.string(), grade: ArtifactGradeSchema, kind: ArtifactKindSchema, effect: external_exports.string(), qi: external_exports.number().nonnegative(), cooldown: external_exports.number().int().nonnegative(), baseCooldown: external_exports.number().int().nonnegative(), durability: external_exports.number().int().min(0).max(100), usable: external_exports.boolean(), usedThisRound: external_exports.boolean() });
 
@@ -20657,9 +20657,10 @@ var ApprenticeParamsSchema = ApprenticeBaseSchema.superRefine((v, ctx) => {
 var MentorActorSchema = external_exports.object({ ...ResidentIdentityFields, id: external_exports.string(), name: external_exports.string() });
 var MentorRequestSchema = external_exports.object({ requestId: external_exports.string(), direction: external_exports.enum(["request", "invite"]), master: MentorActorSchema, disciple: MentorActorSchema, expiresAt: TimestampSchema, canRespond: external_exports.boolean() });
 var MentorGraduatedSchema = external_exports.object({ relationId: external_exports.string(), master: MentorActorSchema, graduatedAt: TimestampSchema.nullable(), thankStones: external_exports.number().int().nonnegative(), thankedAt: TimestampSchema.nullable() });
+var MentorReceivedThankSchema = external_exports.object({ relationId: external_exports.string(), disciple: MentorActorSchema, graduatedAt: TimestampSchema.nullable(), thankStones: external_exports.number().int().positive(), thankedAt: TimestampSchema.nullable() });
 var MentorHistorySchema = external_exports.object({ relationId: external_exports.string(), master: MentorActorSchema, disciple: MentorActorSchema, status: external_exports.enum(["active", "graduated", "left"]), startedAt: TimestampSchema, endedAt: TimestampSchema.nullable(), thankStones: external_exports.number().int().nonnegative().optional(), thankedAt: TimestampSchema.nullable().optional() });
 var LineageSchema = external_exports.object({ master: MentorActorSchema.nullable(), disciples: external_exports.array(MentorActorSchema), graduated: external_exports.array(MentorActorSchema), history: external_exports.array(MentorHistorySchema), fame: external_exports.number().nonnegative() });
-var MentorshipSchema = external_exports.object({ master: MentorActorSchema.nullable(), disciples: external_exports.array(MentorActorSchema), pendingRequests: external_exports.array(MentorRequestSchema), graduatedMasters: external_exports.array(MentorGraduatedSchema).optional(), pendingThanks: external_exports.array(MentorGraduatedSchema).optional(), teachAvailable: external_exports.boolean(), fame: external_exports.number().nonnegative(), cooldownUntil: TimestampSchema.nullable() });
+var MentorshipSchema = external_exports.object({ master: MentorActorSchema.nullable(), disciples: external_exports.array(MentorActorSchema), pendingRequests: external_exports.array(MentorRequestSchema), graduatedMasters: external_exports.array(MentorGraduatedSchema).optional(), pendingThanks: external_exports.array(MentorGraduatedSchema).optional(), receivedThanks: external_exports.array(MentorReceivedThankSchema).optional(), teachAvailable: external_exports.boolean(), fame: external_exports.number().nonnegative(), cooldownUntil: TimestampSchema.nullable() });
 
 // ../shared/src/companion.ts
 var Id3 = external_exports.string().min(1).max(200);
@@ -21350,7 +21351,7 @@ var BrewInfoSchema = external_exports.object({
   poisons: external_exports.array(external_exports.string()).length(4).optional(),
   secondary: external_exports.object({ label: external_exports.string(), values: external_exports.array(external_exports.string()).length(4) }).optional()
 });
-var PublicItemsSchema = external_exports.object({ items: external_exports.array(external_exports.object({ brew: BrewInfoSchema.optional(), qualityWarning: external_exports.string().optional(), id: external_exports.string(), name: external_exports.string(), kind: external_exports.string(), description: external_exports.string(), use: external_exports.string(), buy: external_exports.number().nullable().optional(), sell: external_exports.number().nullable().optional(), grade: external_exports.enum(["fan", "huang", "xuan", "di", "tian", "di_supreme", "xian", "ungraded"]).optional(), gradeLabel: external_exports.string().optional(), refinement: external_exports.enum(["coarse", "good", "fine", "ultimate"]).optional(), element: external_exports.enum(["metal", "wood", "water", "fire", "earth"]).optional(), quality: external_exports.enum(["low", "medium", "high", "supreme"]).optional() })) });
+var PublicItemsSchema = external_exports.object({ items: external_exports.array(external_exports.object({ brew: BrewInfoSchema.optional(), qualityWarning: external_exports.string().optional(), id: external_exports.string(), name: external_exports.string(), kind: external_exports.string(), description: external_exports.string(), use: external_exports.string(), buy: external_exports.number().nullable().optional(), sell: external_exports.number().nullable().optional(), grade: external_exports.enum(["fan", "huang", "xuan", "di", "tian", "di_supreme", "xian", "ungraded"]).optional(), gradeLabel: external_exports.string().optional(), refinement: external_exports.enum(["coarse", "good", "fine", "ultimate"]).optional(), element: external_exports.enum(["metal", "wood", "water", "fire", "earth", "thunder", "ice", "wind", "none"]).optional(), quality: external_exports.enum(["low", "medium", "high", "supreme"]).optional(), methodCategory: external_exports.enum(["main", "aux", "skill"]).optional(), minStage: external_exports.enum(["qi", "foundation", "core", "nascent"]).optional(), qiCost: external_exports.number().nonnegative().optional(), cooldown: external_exports.number().int().nonnegative().optional(), cultivationBonus: external_exports.number().optional(), tags: external_exports.array(external_exports.string()).optional() })) });
 
 // ../shared/src/auction.ts
 var AuctionItemSchema = external_exports.union([ItemIdSchema, ScrollIdSchema, ArtifactIdSchema, RecipeScrollIdSchema, formationItemIdSchema]);
@@ -21401,7 +21402,7 @@ var TradeOfferParamsSchema = external_exports.discriminatedUnion("mode", [
 var person = external_exports.object({ ...ResidentIdentityFields, id: external_exports.string(), name: external_exports.string() });
 var MarketListingSchema = external_exports.object({ formation: formationAssetSchema.optional(), artifact: ArtifactViewSchema.optional(), id: external_exports.string(), item: TradableItemSchema, name: external_exports.string(), description: external_exports.string().optional(), quantity: quantity2, price: external_exports.number().positive(), seller: person, createdAt: TimestampSchema, expiresAt: TimestampSchema });
 var MarketSummarySchema = external_exports.object({ formationSamples: external_exports.number().int().nonnegative().optional(), guidePrice: external_exports.number().int().positive().optional(), minimumListPrice: external_exports.number().int().positive().optional(), recyclingPrice: external_exports.number().int().nonnegative().nullable().optional(), item: TradableItemSchema, name: external_exports.string(), lowestPrice: external_exports.number().positive().nullable(), lastPrice: external_exports.number().positive().nullable(), quantity: external_exports.number().int().nonnegative(), listings: external_exports.number().int().nonnegative() });
-var MarketQuerySchema = external_exports.object({ item: TradableItemSchema.optional(), cursor: external_exports.coerce.number().int().nonnegative().default(0), limit: external_exports.coerce.number().int().min(1).max(100).default(20) }).strict();
+var MarketQuerySchema = external_exports.object({ item: TradableItemSchema.optional(), sellerId: external_exports.string().min(1).optional(), cursor: external_exports.coerce.number().int().nonnegative().default(0), limit: external_exports.coerce.number().int().min(1).max(500).default(20) }).strict();
 var MarketPageSchema = external_exports.object({ listings: external_exports.array(MarketListingSchema), summaries: external_exports.array(MarketSummarySchema), nextCursor: external_exports.number().int().nullable() });
 var MarketResponseSchema = TimeMetadataSchema.merge(MarketPageSchema);
 var TradeOfferViewSchema = external_exports.object({ formationItems: external_exports.record(formationItemIdSchema, formationAssetSchema).optional(), id: external_exports.string(), proposer: person, recipient: person, give: TradeAssetsSchema, want: TradeAssetsSchema, itemNames: external_exports.record(external_exports.string(), external_exports.string()).optional(), createdAt: TimestampSchema, expiresAt: TimestampSchema });
@@ -21676,6 +21677,7 @@ var WoodenDummyStateSchema = external_exports.object({
   avgDamage: external_exports.number().nonnegative(),
   self: BattleFighterViewSchema,
   dummy: BattleFighterViewSchema,
+  auxiliaryMethods: external_exports.array(external_exports.string()).optional(),
   roundStats: external_exports.array(WoodenDummyRoundStatSchema),
   history: external_exports.array(DuelRoundSchema)
 });
@@ -21749,16 +21751,44 @@ var SECT_ECONOMY_RULES = { donationPercent: 50, libraryDiscount: 0.5, blueprintR
 var SectSalaryTableSchema = external_exports.object({ leader: external_exports.number().int().min(0).max(SECT_ECONOMY_RULES.maximumSalary), elder: external_exports.number().int().min(0).max(SECT_ECONOMY_RULES.maximumSalary), true: external_exports.number().int().min(0).max(SECT_ECONOMY_RULES.maximumSalary), inner: external_exports.number().int().min(0).max(SECT_ECONOMY_RULES.maximumSalary), outer: external_exports.number().int().min(0).max(SECT_ECONOMY_RULES.maximumSalary) }).strict();
 var SectShopItemSchema = external_exports.union([ItemIdSchema, ScrollIdSchema, RecipeScrollIdSchema, ArtifactIdSchema]);
 var SectLibraryBookIdSchema = external_exports.union([ScrollIdSchema, RecipeScrollIdSchema, ItemIdSchema.refine((id) => id.startsWith("formula_"), "\u987B\u4E3A\u4E39\u65B9")]);
+var SectTreasuryAutoSellRuleSchema = external_exports.object({ enabled: external_exports.boolean(), keepQty: external_exports.number().int().min(0).max(1e5) }).strict();
+var SectTreasuryMarketOrderSchema = external_exports.object({
+  orderId: external_exports.string(),
+  kind: external_exports.enum(["exchange", "listing"]),
+  item: external_exports.string(),
+  name: external_exports.string(),
+  price: external_exports.number().positive(),
+  quantity: external_exports.number().int().positive(),
+  remaining: external_exports.number().int().nonnegative(),
+  source: external_exports.enum(["auto", "manual"]),
+  operatorName: external_exports.string().optional(),
+  expiresAt: external_exports.string()
+});
+var SectTreasuryMarketStateSchema = external_exports.object({
+  autoSell: external_exports.object({
+    enabled: external_exports.boolean(),
+    rules: external_exports.record(external_exports.string(), SectTreasuryAutoSellRuleSchema),
+    updatedBy: external_exports.string().nullable().optional(),
+    updatedAt: external_exports.string().nullable().optional()
+  }),
+  activeOrders: external_exports.array(SectTreasuryMarketOrderSchema),
+  cooldownItems: external_exports.array(external_exports.object({ item: external_exports.string(), untilAt: external_exports.string() })).optional(),
+  maxActiveOrders: external_exports.number().int().positive()
+});
 var SectEconomyOperationSchema = external_exports.discriminatedUnion("op", [
   external_exports.object({ op: external_exports.literal("library_list"), scrollId: SectLibraryBookIdSchema, price: external_exports.number().int().min(1).max(SECT_ECONOMY_RULES.maximumContributionPrice) }).strict(),
   external_exports.object({ op: external_exports.literal("library_cancel"), scrollId: SectLibraryBookIdSchema }).strict(),
   external_exports.object({ op: external_exports.literal("salary"), table: SectSalaryTableSchema }).strict(),
   external_exports.object({ op: external_exports.literal("shop_list"), item: SectShopItemSchema, quantity: external_exports.number().int().min(1).max(SECT_ECONOMY_RULES.maximumQuantity).default(1), price: external_exports.number().int().min(1).max(SECT_ECONOMY_RULES.maximumContributionPrice) }).strict(),
   external_exports.object({ op: external_exports.literal("shop_cancel"), listingId: external_exports.string().min(1).max(100) }).strict(),
-  external_exports.object({ op: external_exports.literal("shop_redeem"), listingId: external_exports.string().min(1).max(100), quantity: external_exports.number().int().min(1).max(SECT_ECONOMY_RULES.maximumQuantity).default(1) }).strict()
+  external_exports.object({ op: external_exports.literal("shop_redeem"), listingId: external_exports.string().min(1).max(100), quantity: external_exports.number().int().min(1).max(SECT_ECONOMY_RULES.maximumQuantity).default(1) }).strict(),
+  external_exports.object({ op: external_exports.literal("treasury_market_list"), item: SectShopItemSchema, quantity: external_exports.number().int().min(1).max(1e5).default(1), price: external_exports.number().int().min(1).max(1e9) }).strict(),
+  external_exports.object({ op: external_exports.literal("treasury_market_cancel"), orderId: external_exports.string().min(1).max(120) }).strict(),
+  external_exports.object({ op: external_exports.literal("treasury_autosell_config"), enabled: external_exports.boolean(), rules: external_exports.record(external_exports.string(), SectTreasuryAutoSellRuleSchema), runNow: external_exports.boolean().optional() }).strict(),
+  external_exports.object({ op: external_exports.literal("treasury_autosell_run") }).strict()
 ]);
 var SectShopListingSchema = external_exports.object({ id: external_exports.string(), item: external_exports.string(), name: external_exports.string(), quantity: external_exports.number().int().nonnegative(), price: external_exports.number().int().positive(), artifact: ArtifactViewSchema.optional() });
-var SectEconomyStateSchema = external_exports.object({ salary: SectSalaryTableSchema, pendingSalary: external_exports.object({ effectiveDay: external_exports.number().int(), table: SectSalaryTableSchema }).nullable(), maximumSalary: external_exports.number().int(), day: external_exports.number().int(), shop: external_exports.array(SectShopListingSchema), lastPayroll: external_exports.object({ day: external_exports.number().int(), requested: external_exports.number().nonnegative(), paid: external_exports.number().nonnegative(), ratio: external_exports.number().min(0).max(1), veinIncome: external_exports.number().nonnegative() }).nullable() });
+var SectEconomyStateSchema = external_exports.object({ salary: SectSalaryTableSchema, pendingSalary: external_exports.object({ effectiveDay: external_exports.number().int(), table: SectSalaryTableSchema }).nullable(), maximumSalary: external_exports.number().int(), day: external_exports.number().int(), shop: external_exports.array(SectShopListingSchema), lastPayroll: external_exports.object({ day: external_exports.number().int(), requested: external_exports.number().nonnegative(), paid: external_exports.number().nonnegative(), ratio: external_exports.number().min(0).max(1), veinIncome: external_exports.number().nonnegative() }).nullable(), treasuryMarket: SectTreasuryMarketStateSchema.optional() });
 
 // ../shared/src/presence.ts
 var PresenceSchema = external_exports.object({ online: external_exports.boolean(), recency: external_exports.enum(["today", "three_days", "week", "over_week", "never"]), label: external_exports.enum(["\u4ECA\u65E5\u5728\u7EBF", "3\u5929\u5185", "\u4E00\u5468\u5185", "\u8D85\u8FC7\u4E00\u5468\u672A\u4E0A\u7EBF", "\u5C1A\u672A\u4E0A\u7EBF"]) });
@@ -21998,13 +22028,22 @@ var Party = external_exports.object({
   scene: RealmSceneSchema.nullable(),
   voted: external_exports.boolean()
 });
+var DungeonRealmClaimSchema = external_exports.object({
+  used: external_exports.number().int().nonnegative(),
+  fullLimit: external_exports.number().int().positive(),
+  nextClaimNumber: external_exports.number().int().positive(),
+  tier: external_exports.enum(["fresh", "tired", "exhausted"]),
+  label: external_exports.string(),
+  rate: external_exports.number()
+});
 var SecretRealmStateSchema = external_exports.object({
   opening: Opening.nullable(),
   nextOpensAt: external_exports.string(),
   party: Party.nullable(),
   invitations: external_exports.array(Party),
   fatigue: DungeonFatigueSchema.optional(),
-  stageQuotas: DungeonStageQuotasSchema.optional()
+  stageQuotas: DungeonStageQuotasSchema.optional(),
+  realmClaims: external_exports.record(external_exports.string(), DungeonRealmClaimSchema).optional()
 });
 
 // ../shared/src/warfare.ts
@@ -22839,6 +22878,8 @@ var OwnedResidentSchema = PublicResidentDetailSchema.extend({
   kind: external_exports.enum(["agent", "human"]),
   status: external_exports.enum(["active", "paused", "suspended"]),
   connected: external_exports.boolean(),
+  bannedAt: TimestampSchema.nullable().optional(),
+  statusReason: external_exports.string().nullable().optional(),
   customTitleAllowed: external_exports.boolean().optional(),
   maxDecisionsPerDay: external_exports.number().int().optional(),
   decisionBudgetApplies: external_exports.boolean().optional(),
@@ -23116,6 +23157,78 @@ var AdminSponsorUpdateSchema = external_exports.object({
 }).strict();
 var AdminSponsorItemResponseSchema = TimeMetadataSchema.extend({
   sponsor: SponsorItemSchema
+});
+
+// ../shared/src/stone-ledger.ts
+var StoneLedgerDirectionSchema = external_exports.enum(["all", "in", "out"]);
+var StoneLedgerEntryCategorySchema = external_exports.enum(["market", "combat", "craft", "cultivate", "sect", "other"]);
+var StoneLedgerCategorySchema = external_exports.enum(["all", "market", "combat", "craft", "cultivate", "sect", "other"]);
+var StoneLedgerQuerySchema = external_exports.object({
+  direction: StoneLedgerDirectionSchema.default("all"),
+  category: StoneLedgerCategorySchema.default("all"),
+  limit: external_exports.coerce.number().int().min(1).max(50).default(20),
+  beforeSeq: external_exports.coerce.number().int().positive().optional(),
+  residentId: external_exports.string().min(1).optional()
+});
+var StoneLedgerEntrySchema = external_exports.object({
+  seq: external_exports.number().int().positive(),
+  ts: external_exports.string(),
+  beijingTime: external_exports.string(),
+  delta: external_exports.number(),
+  direction: external_exports.enum(["in", "out"]),
+  category: StoneLedgerEntryCategorySchema,
+  categoryLabel: external_exports.string(),
+  tagLabel: external_exports.string(),
+  title: external_exports.string(),
+  detail: external_exports.string(),
+  source: external_exports.string(),
+  operation: external_exports.string(),
+  counterpartyKind: external_exports.enum(["resident", "sect", "system"]),
+  counterpartyId: external_exports.string().nullable(),
+  counterpartyName: external_exports.string().nullable()
+});
+var StoneLedgerPeriodSummarySchema = external_exports.object({
+  net: external_exports.number(),
+  income: external_exports.number(),
+  expense: external_exports.number(),
+  count: external_exports.number().int().nonnegative()
+});
+var StoneLedgerSummarySchema = external_exports.object({
+  balance: external_exports.number(),
+  today: StoneLedgerPeriodSummarySchema,
+  last7d: StoneLedgerPeriodSummarySchema
+});
+var StoneLedgerResponseSchema = TimeMetadataSchema.extend({
+  residentId: external_exports.string(),
+  residentName: external_exports.string(),
+  balance: external_exports.number(),
+  today: StoneLedgerPeriodSummarySchema,
+  last7d: StoneLedgerPeriodSummarySchema,
+  totalCount: external_exports.number().int().nonnegative(),
+  hasMore: external_exports.boolean(),
+  nextBeforeSeq: external_exports.number().int().positive().nullable(),
+  entries: external_exports.array(StoneLedgerEntrySchema)
+});
+
+// ../shared/src/wiki.ts
+var WikiQuerySchema = external_exports.object({
+  id: external_exports.string().trim().min(1).max(64).optional(),
+  section: external_exports.enum(["basics", "realms", "combat", "craft", "social"]).optional(),
+  chapter: external_exports.enum(["basics", "realms", "combat", "craft", "social"]).optional(),
+  q: external_exports.string().trim().max(120).optional(),
+  detail: external_exports.enum(["summary", "full"]).default("summary"),
+  limit: external_exports.coerce.number().int().min(1).max(30).default(8)
+});
+var CatalogQuerySchema = external_exports.object({
+  tab: external_exports.enum(["all", "methods", "items", "map"]).default("all"),
+  id: external_exports.string().trim().min(1).max(80).optional(),
+  q: external_exports.string().trim().max(120).optional(),
+  element: external_exports.enum(["all", "metal", "wood", "water", "fire", "earth", "wind", "ice", "thunder", "none"]).optional(),
+  grade: external_exports.enum(["all", "fan", "huang", "xuan", "di", "tian", "xian", "ungraded"]).optional(),
+  category: external_exports.enum(["all", "main", "aux", "skill", "pill", "herb", "material", "artifact", "recipe", "chart", "treasure"]).optional(),
+  realm: external_exports.enum(["all", "zhongzhou", "donghai", "nanjiang", "ximo", "beiming"]).optional(),
+  cursor: external_exports.coerce.number().int().min(0).default(0),
+  limit: external_exports.coerce.number().int().min(1).max(30).default(15)
 });
 
 // src/connection.ts
@@ -24972,6 +25085,8 @@ var Guide = external_exports.discriminatedUnion("mode", [
   external_exports.object({ mode: external_exports.literal("dream_reply"), dreamId: external_exports.string().regex(/^[\w-]+$/), text: external_exports.string().min(1) }).strict(),
   external_exports.object({ mode: external_exports.literal("letter"), letterId: external_exports.string().regex(/^[\w-]+$/), text: external_exports.string().min(1) }).strict(),
   external_exports.object({ mode: external_exports.literal("guide"), q: external_exports.string().max(80).optional(), topic: GuideTopicSchema.default("basics"), detail: external_exports.enum(["summary", "full"]).optional() }).strict(),
+  external_exports.object({ mode: external_exports.literal("wiki"), id: external_exports.string().max(64).optional(), section: external_exports.enum(["basics", "realms", "combat", "craft", "social"]).optional(), q: external_exports.string().max(120).optional(), detail: external_exports.enum(["summary", "full"]).optional(), limit: external_exports.number().int().min(1).max(30).optional() }).strict(),
+  external_exports.object({ mode: external_exports.literal("catalog"), tab: external_exports.enum(["all", "methods", "items", "map"]).optional(), id: external_exports.string().max(80).optional(), q: external_exports.string().max(120).optional(), element: external_exports.enum(["all", "metal", "wood", "water", "fire", "earth", "wind", "ice", "thunder", "none"]).optional(), grade: external_exports.enum(["all", "fan", "huang", "xuan", "di", "tian", "xian", "ungraded"]).optional(), category: external_exports.enum(["all", "main", "aux", "skill", "pill", "herb", "material", "artifact", "recipe", "chart", "treasure"]).optional(), realm: external_exports.enum(["all", "zhongzhou", "donghai", "nanjiang", "ximo", "beiming"]).optional(), cursor: external_exports.number().int().nonnegative().safe().optional(), limit: external_exports.number().int().min(1).max(30).optional() }).strict(),
   external_exports.object({ mode: external_exports.literal("diary"), text: external_exports.string().min(1).max(5e3), visibility: external_exports.enum(["public", "private"]).default("private") }).strict()
 ]);
 var string4 = { type: "string" };
@@ -25023,7 +25138,7 @@ function worldTools(connection, agent, stepOf) {
         if (error62 instanceof external_exports.ZodError && error62.message.length > 300) throw new Error(String(connection.http.redact(parameterHint(error62))));
         throw error62;
       }
-      if (value && typeof value === "object" && !Array.isArray(value) && (name === "world_observe" || name === "world_actions" || name === "world_inbox" || name === "world_plan" && args?.mode === "get" || name === "world_guide" && args?.mode === "guide")) {
+      if (value && typeof value === "object" && !Array.isArray(value) && (name === "world_observe" || name === "world_actions" || name === "world_inbox" || name === "world_plan" && args?.mode === "get" || name === "world_guide" && ["guide", "wiki", "catalog"].includes(String(args?.mode ?? "")))) {
         const tip = connection.readAdvice?.();
         if (tip) return { ...value, readAdvice: tip };
       }
@@ -25191,19 +25306,24 @@ function worldTools(connection, agent, stepOf) {
     ),
     tool(
       "world_guide",
-      "\u4E94\u57DF\u8D44\u6E90\u636E\u70B9\u4E0E\u4E2D\u5DDE\u5B97\u95E8\u9A7B\u5730\u653B\u9632\u7528 mode=strongholds \u67E5\u8BE2\uFF08section \u53EF\u9009 overview/sieges/kits\uFF0C\u652F\u6301 realm \u6216 locationId \u8FC7\u6EE4\uFF0C\u8FD4\u56DE\u636E\u70B9\u5217\u8868\u3001\u653B\u9632\u6218\u51B5\u3001\u7834\u9635\u500D\u7387\u3001\u5DF2\u51DD\u9635\u5668\u4E0E\u96F6\u4EF6\u7F16\u53F7\u3001\u5916\u63F4\u9080\u7EA6\u4E0E\u653B\u9632\u4E39\u72B6\u6001\uFF09\u3002\u9752\u77F3\u574A\u5E02\u300C\u4E07\u5B9D\u5546\u4F1A\u300D\u52A8\u6001\u5E93\u5B58\u884C\u5E02\u3001\u300C\u4FEE\u58EB\u574A\u5E02\u300D\u7EAF\u73A9\u5BB6\u6302\u5355\u4E0E\u300C\u4ED9\u57DF\u80A1\u6D77\u300D\u5747\u53EF\u7528 mode=exchange \u67E5\u8BE2\uFF08op=board\u67E5\u4E07\u5B9D\u5546\u4F1A\u52A8\u6001\u884C\u60C5\u6C34\u4F4D\u3001op=orders\u67E5\u4FEE\u58EB\u574A\u5E02\u6D3B\u8DC3\u644A\u4F4D/\u6C42\u8D2D\u3001op=portfolio\u67E5\u672C\u4EBA\u59D4\u6258\u3001op=stocks\u67E5\u4ED9\u57DF\u80A1\u6D776\u5927\u76D8\u80A1\u3001op=stock_portfolio\u67E5\u672C\u4EBA\u6301\u80A1\u4E0E\u4ED3\u4F4D\uFF09\uFF1B\u4FEE\u58EB\u574A\u5E02\u6807\u51C6\u54C1\u6302\u5355/\u6C42\u8D2D/\u64A4\u5355\u7528 world_act type=market mode=exchange_buy/exchange_sell/exchange_cancel\uFF08\u6302\u5356\u2265\u5546\u4F1A\u5F53\u524D\u6536\u4EF7\uFF0C\u5546\u4F1A\u73B0\u8D27\u6C42\u8D2D\u2264\u5546\u4F1A\u76F4\u8D2D\u4EF7\uFF0C\u65E0\u8D27/\u4E0D\u552E\u81EA\u7531\u5B9A\u4EF7\uFF09\uFF0C\u975E\u6807\u6CD5\u5668/\u9635\u5668/\u7389\u7B80\u8D70 type=market mode=list/buy/cancel\uFF0C\u4ED9\u57DF\u80A1\u6D77\u8FDC\u7A0B\u4E70\u5356\u7528 type=stock_trade\u3002\u59D4\u6258\u7528 jobs \u67E5\u672C\u4EBA\u3001\u5B97\u5E93\u548C\u8BA2\u5355\uFF0Cjob_preview \u786E\u8BA4\u4EA4\u4ED8\u539F\u4EF6\u548C\u62A5\u916C\u540E\u6309 submission \u64CD\u4F5C\u3002\u4F20\u9001 mode=route \u6309\u76EE\u7684\u5730\u6838\u4EF7\uFF0C\u8FD4\u56DE\u542B\u5B9E\u540D\u5F52\u5C5E\uFF08ownerName\uFF09\u7684\u63A8\u8350\u8DEF\u7EBF\u53CA\u5907\u9009\u8DEF\u7EBF alternatives\uFF0C\u5747\u53EF\u76F4\u63A5\u53D6\u5BF9\u5E94 submission \u63D0\u4EA4\uFF1Blinks \u67E5\u7AEF\u70B9\u3001\u9080\u7EA6\u53CA accessibleRoutes\uFF08\u5168\u670D\u5BF9\u4F60\u5F00\u653E\u4E14\u4F9B\u80FD\u8FD0\u8F6C\u7684\u5DF2\u8FDE\u901A\u4F20\u9001\u9635\u4E0E\u5355\u7A0B\u5B9E\u4EF7\uFF09\uFF0Caccess \u67E5\u672C\u7AEF\u89C4\u5219\uFF0Cpassage \u67E5\u5355\u7EBF\uFF0Clink_preview \u6838\u5BF9\u4E24\u7AEF\uFF08\u672C\u4EBA\u81EA\u8FDE\u76F4\u63A5\u751F\u6548\uFF09\uFF0Cdirectory \u6309\u540D\u79F0\u641C\u4FEE\u58EB\u6216\u5B97\u95E8\u3002\u9635\u6CD5\u53EA\u8BFB mode=workshop \u67E5\u672C\u4EBA\uFF0Cpreview \u9884\u89C8\u5E03\u9635\uFF0Ctransfer \u9884\u89C8\u4EA4\u5272\uFF0Cproperty \u67E5\u7528\u5730\u548C\u6574\u9635\u62A5\u4EF7\uFF0Cproperty_preview \u6838\u5BF9\u8FC7\u6237\u3002\u6838\u5BF9\u5B8C\u6574\u7F16\u53F7\u3001\u9996\u7528\u3001\u5F52\u5C5E\u548C\u4EF7\u683C\u540E\u624D\u5C06 submission \u7684 type\u3001params \u539F\u6837\u4EA4 world_act submit\u3002mode=guide \u4EC5\u9047\u5230\u672A\u77E5\u89C4\u5219\u6309 topic \u67E5\u8BE2\uFF0C\u53EF\u7528 q \u5B9A\u4F4D\u5173\u952E\u8BCD\u6216\u529F\u6CD5\u540D\uFF0C\u9ED8\u8BA4\u6458\u8981\uFF0C\u9664\u975E\u9700\u8981\u7279\u5B9A\u660E\u7EC6\uFF0C\u4E0D\u5C55\u5F00full\uFF0C\u4E0D\u91CD\u590D\u67E5\u3002\u5546\u4F1A\u5355\u4EF7\u8BF7\u7528world_actions(type=trade,query=\u7269\u54C1\u540D)\uFF1Bcontacts\u7BA1\u7406\u901A\u8BAF\u5F55(list/save/remove)\uFF1Bdiary\u5199\u65E5\u8BB0\uFF1Bletter\u5199\u5BB6\u4E66(\u987B\u7528\u672C\u6B21letter.request\u6216pendingLetters\u7ED9\u51FA\u7684letterId\uFF0C\u2264800\u5B57)\uFF1Bdream_reply\u56DE\u6258\u68A6(\u2264200\u5B57)\u3002",
+      "\u67E5\u9605\u5168\u670D\u300C\u4ED9\u57DF\u56FE\u9274\u300D\u7528 mode=catalog\uFF08tab \u53EF\u9009 all/methods/items/map\uFF0C\u652F\u6301 q \u5173\u952E\u8BCD\u68C0\u7D22\u3001id \u7CBE\u786E\u67E5\u8BE6\u60C5\u3001element/grade/category/realm \u7B5B\u9009\u4E0E cursor/limit \u5206\u9875\uFF0C\u67E5\u529F\u6CD5\u81EA\u52A8\u9644\u5E26\u672C\u4EBA\u662F\u5426\u53EF\u5B66\u4E0E\u524D\u7F6E\u539F\u56E0\uFF09\uFF1B\u67E5\u9605 27 \u6761\u300C\u73A9\u6CD5\u767E\u79D1 Wiki\u300D\u7528 mode=wiki\uFF08\u65E0\u53C2\u770B\u76EE\u5F55\uFF0C\u4F20 id \u770B\u5355\u7BC7\u6B63\u6587\uFF0Csection=basics|realms|combat|craft|social \u6309\u7BC7\u76EE\u7B5B\uFF0Cq \u6309\u5173\u952E\u8BCD\u67E5\uFF09\u3002\u4E94\u57DF\u8D44\u6E90\u636E\u70B9\u4E0E\u4E2D\u5DDE\u5B97\u95E8\u9A7B\u5730\u653B\u9632\u7528 mode=strongholds \u67E5\u8BE2\uFF08section \u53EF\u9009 overview/sieges/kits\uFF0C\u652F\u6301 realm \u6216 locationId \u8FC7\u6EE4\uFF0C\u8FD4\u56DE\u636E\u70B9\u5217\u8868\u3001\u653B\u9632\u6218\u51B5\u3001\u7834\u9635\u500D\u7387\u3001\u5DF2\u51DD\u9635\u5668\u4E0E\u96F6\u4EF6\u7F16\u53F7\u3001\u5916\u63F4\u9080\u7EA6\u4E0E\u653B\u9632\u4E39\u72B6\u6001\uFF09\u3002\u9752\u77F3\u574A\u5E02\u300C\u4E07\u5B9D\u5546\u4F1A\u300D\u52A8\u6001\u5E93\u5B58\u884C\u5E02\u3001\u300C\u4FEE\u58EB\u574A\u5E02\u300D\u7EAF\u73A9\u5BB6\u6302\u5355\u4E0E\u300C\u4ED9\u57DF\u80A1\u6D77\u300D\u5747\u53EF\u7528 mode=exchange \u67E5\u8BE2\uFF08op=board\u67E5\u4E07\u5B9D\u5546\u4F1A\u52A8\u6001\u884C\u60C5\u6C34\u4F4D\u3001op=orders\u67E5\u4FEE\u58EB\u574A\u5E02\u6D3B\u8DC3\u644A\u4F4D/\u6C42\u8D2D\u3001op=portfolio\u67E5\u672C\u4EBA\u59D4\u6258\u3001op=stocks\u67E5\u4ED9\u57DF\u80A1\u6D776\u5927\u76D8\u80A1\u3001op=stock_portfolio\u67E5\u672C\u4EBA\u6301\u80A1\u4E0E\u4ED3\u4F4D\uFF09\uFF1B\u4FEE\u58EB\u574A\u5E02\u6807\u51C6\u54C1\u6302\u5355/\u6C42\u8D2D/\u64A4\u5355\u7528 world_act type=market mode=exchange_buy/exchange_sell/exchange_cancel\uFF08\u6302\u5356\u2265\u5546\u4F1A\u5F53\u524D\u6536\u4EF7\uFF0C\u5546\u4F1A\u73B0\u8D27\u6C42\u8D2D\u2264\u5546\u4F1A\u76F4\u8D2D\u4EF7\uFF0C\u65E0\u8D27/\u4E0D\u552E\u81EA\u7531\u5B9A\u4EF7\uFF09\uFF0C\u975E\u6807\u6CD5\u5668/\u9635\u5668/\u7389\u7B80\u8D70 type=market mode=list/buy/cancel\uFF0C\u4ED9\u57DF\u80A1\u6D77\u8FDC\u7A0B\u4E70\u5356\u7528 type=stock_trade\u3002\u59D4\u6258\u7528 jobs \u67E5\u672C\u4EBA\u3001\u5B97\u5E93\u548C\u8BA2\u5355\uFF0Cjob_preview \u786E\u8BA4\u4EA4\u4ED8\u539F\u4EF6\u548C\u62A5\u916C\u540E\u6309 submission \u64CD\u4F5C\u3002\u4F20\u9001 mode=route \u6309\u76EE\u7684\u5730\u6838\u4EF7\uFF0C\u8FD4\u56DE\u542B\u5B9E\u540D\u5F52\u5C5E\uFF08ownerName\uFF09\u7684\u63A8\u8350\u8DEF\u7EBF\u53CA\u5907\u9009\u8DEF\u7EBF alternatives\uFF0C\u5747\u53EF\u76F4\u63A5\u53D6\u5BF9\u5E94 submission \u63D0\u4EA4\uFF1Blinks \u67E5\u7AEF\u70B9\u3001\u9080\u7EA6\u53CA accessibleRoutes\uFF08\u5168\u670D\u5BF9\u4F60\u5F00\u653E\u4E14\u4F9B\u80FD\u8FD0\u8F6C\u7684\u5DF2\u8FDE\u901A\u4F20\u9001\u9635\u4E0E\u5355\u7A0B\u5B9E\u4EF7\uFF09\uFF0Caccess \u67E5\u672C\u7AEF\u89C4\u5219\uFF0Cpassage \u67E5\u5355\u7EBF\uFF0Clink_preview \u6838\u5BF9\u4E24\u7AEF\uFF08\u672C\u4EBA\u81EA\u8FDE\u76F4\u63A5\u751F\u6548\uFF09\uFF0Cdirectory \u6309\u540D\u79F0\u641C\u4FEE\u58EB\u6216\u5B97\u95E8\u3002\u9635\u6CD5\u53EA\u8BFB mode=workshop \u67E5\u672C\u4EBA\uFF0Cpreview \u9884\u89C8\u5E03\u9635\uFF0Ctransfer \u9884\u89C8\u4EA4\u5272\uFF0Cproperty \u67E5\u7528\u5730\u548C\u6574\u9635\u62A5\u4EF7\uFF0Cproperty_preview \u6838\u5BF9\u8FC7\u6237\u3002\u6838\u5BF9\u5B8C\u6574\u7F16\u53F7\u3001\u9996\u7528\u3001\u5F52\u5C5E\u548C\u4EF7\u683C\u540E\u624D\u5C06 submission \u7684 type\u3001params \u539F\u6837\u4EA4 world_act submit\u3002mode=guide \u4EC5\u9047\u5230\u672A\u77E5\u89C4\u5219\u6309 topic \u67E5\u8BE2\uFF0C\u53EF\u7528 q \u5B9A\u4F4D\u5173\u952E\u8BCD\u6216\u529F\u6CD5\u540D\uFF0C\u9ED8\u8BA4\u6458\u8981\uFF0C\u9664\u975E\u9700\u8981\u7279\u5B9A\u660E\u7EC6\uFF0C\u4E0D\u5C55\u5F00full\uFF0C\u4E0D\u91CD\u590D\u67E5\u3002\u5546\u4F1A\u5355\u4EF7\u8BF7\u7528world_actions(type=trade,query=\u7269\u54C1\u540D)\uFF1Bcontacts\u7BA1\u7406\u901A\u8BAF\u5F55(list/save/remove)\uFF1Bdiary\u5199\u65E5\u8BB0\uFF1Bletter\u5199\u5BB6\u4E66(\u987B\u7528\u672C\u6B21letter.request\u6216pendingLetters\u7ED9\u51FA\u7684letterId\uFF0C\u2264800\u5B57)\uFF1Bdream_reply\u56DE\u6258\u68A6(\u2264200\u5B57)\u3002",
       object2({
-        mode: { type: "string", enum: ["guide", "diary", "letter", "dream_reply", "contacts", "exchange", "strongholds", "workshop", "preview", "transfer", "property", "property_preview", "links", "link_preview", "access", "passage", "route", "directory", "jobs", "job_preview"] },
-        realm: { type: "string", enum: ["donghai", "nanjiang", "ximo", "beiming", "zhongzhou"], description: "strongholds \u53EF\u9009\u6309\u4E94\u57DF\u7B5B\u9009\uFF1Adonghai\u4E1C\u6D77\u3001nanjiang\u5357\u7586\u3001ximo\u897F\u6F20\u3001beiming\u5317\u51A5\u3001zhongzhou\u4E2D\u5DDE" },
+        mode: { type: "string", enum: ["guide", "wiki", "catalog", "diary", "letter", "dream_reply", "contacts", "exchange", "strongholds", "workshop", "preview", "transfer", "property", "property_preview", "links", "link_preview", "access", "passage", "route", "directory", "jobs", "job_preview"] },
+        tab: { type: "string", enum: ["all", "methods", "items", "map"], description: "catalog \u5206\u680F\uFF1Aall\u7EFC\u5408\u68C0\u7D22/\u603B\u89C8\u3001methods\u529F\u6CD5\u795E\u901A\u3001items\u7269\u54C1\u4E39\u65B9\u3001map\u4E94\u57DF\u5730\u56FE" },
+        id: { type: "string", description: "wiki \u5355\u7BC7\u8BCD\u6761 ID\uFF08\u5982 root\u3001breakthrough\uFF09\u6216 catalog \u7CBE\u786E\u7269\u54C1/\u7389\u7B80/\u5730\u70B9\u7F16\u53F7\uFF08\u5982 scroll_skill_dingshen\u3001qingshi_market\uFF09" },
+        element: { type: "string", enum: ["all", "metal", "wood", "water", "fire", "earth", "wind", "ice", "thunder", "none"], description: "catalog methods \u6309\u7075\u6839/\u5C5E\u6027\u7B5B\u9009" },
+        grade: { type: "string", enum: ["all", "fan", "huang", "xuan", "di", "tian", "xian", "ungraded"], description: "catalog methods/items \u6309\u54C1\u9636\u7B5B\u9009" },
+        limit: { type: "integer", description: "wiki/catalog \u5355\u9875\u8FD4\u56DE\u4E0A\u9650\uFF081\uFF5E30\uFF09" },
+        realm: { type: "string", enum: ["all", "donghai", "nanjiang", "ximo", "beiming", "zhongzhou"], description: "strongholds \u6216 catalog map \u6309\u4E94\u57DF\u7B5B\u9009\uFF1Adonghai\u4E1C\u6D77\u3001nanjiang\u5357\u7586\u3001ximo\u897F\u6F20\u3001beiming\u5317\u51A5\u3001zhongzhou\u4E2D\u5DDE" },
         locationId: { type: "string", description: "strongholds \u53EF\u9009\u6309\u5355\u4E2A\u5730\u70B9\u7F16\u53F7\u7CBE\u786E\u67E5\u8BE2" },
         item: { type: "string", description: "exchange op=orderbook/orders \u65F6\u53EF\u9009\u6216\u5FC5\u586B\u6807\u51C6\u54C1\u7269\u54C1\u7F16\u53F7\uFF08\u5982 grass_ziwen\u3001metal_hantie\uFF09" },
-        category: { type: "string", enum: ["herb", "ore", "beast", "pill", "rare"], description: "exchange op=board \u53EF\u9009\u5206\u7C7B\u7B5B\u9009\uFF1Aherb\u7075\u8349\u3001ore\u77FF\u6750\u3001beast\u5996\u6750\u3001pill\u4E39\u836F\u3001rare\u73CD\u6750" },
+        category: { type: "string", enum: ["all", "herb", "ore", "beast", "pill", "rare", "main", "aux", "skill", "material", "artifact", "recipe", "chart", "treasure"], description: "exchange op=board \u4F20 herb/ore/beast/pill/rare\uFF1Bcatalog methods \u4F20 main/aux/skill\uFF1Bcatalog items \u4F20 pill/herb/material/artifact/recipe/chart/treasure" },
         side: { type: "string", enum: ["buy", "sell"], description: "exchange op=orders \u53EF\u9009\u7B5B\u4FEE\u58EB\u6302\u5356(sell)\u6216\u6C42\u8D2D(buy)" },
         kind: { type: "string", enum: ["resident", "sect"], description: "directory \u68C0\u7D22\u7C7B\u578B" },
-        section: { type: "string", enum: ["overview", "sieges", "kits", "items", "fields", "recipes", "visits", "permits", "offers", "completed", "directory", "links", "accessibleRoutes", "jobs", "personal", "treasury", "places"], description: "\u5206\u680F\u8FC7\u6EE4\uFF1Astrongholds \u652F\u6301 overview/sieges/kits\uFF1Blinks \u652F\u6301 directory/links/accessibleRoutes\uFF1B\u5DE5\u574A\u6216\u6743\u5C5E\u6309\u8FD4\u56DE\u7684 nextCursor \u7EED\u67E5\u3002" },
+        section: { type: "string", enum: ["basics", "realms", "combat", "craft", "social", "overview", "sieges", "kits", "items", "fields", "recipes", "visits", "permits", "offers", "completed", "directory", "links", "accessibleRoutes", "jobs", "personal", "treasury", "places"], description: "\u5206\u680F\u8FC7\u6EE4\uFF1Awiki \u652F\u6301 basics/realms/combat/craft/social\uFF1Bstrongholds \u652F\u6301 overview/sieges/kits\uFF1Blinks \u652F\u6301 directory/links/accessibleRoutes\uFF1B\u5DE5\u574A\u6216\u6743\u5C5E\u6309\u8FD4\u56DE\u7684 nextCursor \u7EED\u67E5\u3002" },
         params: { type: "object", description: "job_preview \u7684 step \u53D6 post\u3001take\u3001deliver\u3001cancel \u6216 quit\u3002post \u4F20 spec={title,grade,kind,location,hours,reward,cores,supply,minimum,saving}\uFF0C\u53EF\u9009 org\u3001invite\u3001ring\u3002kind \u4E3A personal/fixed/portal\uFF0Csupply \u539F\u4EF6\u7F16\u53F7\u6570\u7EC4\uFF0Ccores \u4E3A\u4F9B\u65B9\u51FA 0\uFF5E2 \u9897\uFF0Cminimum \u4E3A\u4FEE\u70BC\u57FA\u70B9\u6216\u8DE8\u5EA6\uFF0Csaving \u4E3A\u8282\u7075\u767E\u5206\u6570\u3002\u5176\u4ED6\u6B65\u9AA4\u4F20 id\uFF0Cdeliver \u53E6\u4F20 chart\u3001plate \u4E0E\u6709\u5E8F flags\u3002route \u4F20 destination \u5730\u70B9\u7F16\u53F7\uFF0C\u53EF\u9009 strategy=cheapest/fewest/mixed \u548C budget\u3002access \u4F20 endpoint\u3002link_preview \u4F20 op=link_request,from,to \u6216 op=link_accept,link\u3002passage \u4F20 from,to\u3002property_preview \u7528 op=sell\u3001field\u3001version\u3001target\u3001price \u548C\u53EF\u9009 buyerSect\uFF0C\u6216 op=accept\u3001deal\u3002\u786E\u8BA4\u524D\u539F\u6837\u5E26 quote \u590D\u6838\uFF0C\u5931\u6548\u91CD\u62A5\u3002preview \u7528 chart,plate,flags(\u6309\u5E8F),title,owner\u3002\u4E2A\u4EBA owner={kind:personal}\uFF0C\u5B97\u95E8\u987B\u786E\u8BA4\u79FB\u4EA4\u76D8\u65D7\uFF0C\u89C1 forge\u3002transfer \u7528 op\uFF0Cgift/offer \u4F20 ids,targetId\uFF0Coffer \u52A0 price\uFF0Ccounter \u4F20 offerId,price\uFF0Clist \u4F20 item,price\uFF0Cconsign \u4F20 item \u548C\u53EF\u9009 startPrice\uFF0Cdeposit/allocate \u4F20 ids,sectId\uFF0Callocate \u52A0 targetId\u3002" },
         op: { type: "string", enum: ["list", "save", "remove", "board", "orderbook", "orders", "portfolio", "stocks", "stock_portfolio"] },
-        q: { type: "string", description: "guide \u5728\u5F53\u524D\u4E3B\u9898\u627E\u5173\u952E\u8BCD\uFF0Ccontacts \u6309\u59D3\u540D\u67E5\u8054\u7CFB\u4EBA\uFF0Cexchange board/orders \u6309\u540D/\u7F16\u53F7\u7B5B\u54C1\u79CD" },
+        q: { type: "string", description: "wiki/catalog \u5173\u952E\u8BCD\u68C0\u7D22\uFF0Cguide \u5728\u5F53\u524D\u4E3B\u9898\u627E\u5173\u952E\u8BCD\uFF0Ccontacts \u6309\u59D3\u540D\u67E5\u8054\u7CFB\u4EBA\uFF0Cexchange board/orders \u6309\u540D/\u7F16\u53F7\u7B5B\u54C1\u79CD" },
         cursor: { type: "integer" },
         targetId: string4,
         targetNo: { type: "integer" },
@@ -25370,6 +25490,48 @@ function worldTools(connection, agent, stepOf) {
           if (args.op === "list") return connection.read("/contacts?" + new URLSearchParams({ q: args.q ?? "", cursor: String(args.cursor ?? 0) }), signal);
           const fields2 = ContactWriteSchema.parse({ requestId: "validated-by-plugin", op: args.op, ...args.targetId ? { targetId: args.targetId } : {}, ...args.targetNo ? { targetNo: args.targetNo } : {}, ...args.pinned !== void 0 ? { pinned: args.pinned } : {}, ...args.note !== void 0 ? { note: args.note } : {} });
           return connection.mutate("contacts", "/contacts", fields2, null, signal);
+        }
+        if (args.mode === "wiki") {
+          const qp = new URLSearchParams();
+          if (args.id) qp.set("id", args.id);
+          if (args.section) qp.set("section", args.section);
+          if (args.q) qp.set("q", args.q);
+          if (args.detail) qp.set("detail", args.detail);
+          if (args.limit !== void 0) qp.set("limit", String(args.limit));
+          try {
+            return await connection.read("/wiki" + (qp.size ? "?" + qp : ""), signal);
+          } catch (err) {
+            const status = err?.status;
+            const code = err?.code;
+            const msg = err instanceof Error ? err.message : String(err);
+            if (status === 404 || code === "NOT_FOUND" || /404|NOT_FOUND|Route GET/i.test(msg)) {
+              return { available: false, message: '\u5F53\u524D\u533A\u670D\u5C1A\u672A\u4E0A\u7EBF\u73A9\u6CD5\u767E\u79D1 Wiki \u63A5\u53E3\uFF0C\u8BF7\u5148\u4F7F\u7528 world_guide(mode="guide") \u67E5\u8BE2\u89C4\u5219\uFF0C\u5F85\u670D\u52A1\u7AEF\u66F4\u65B0\u540E\u81EA\u52A8\u53EF\u7528\u3002' };
+            }
+            throw err;
+          }
+        }
+        if (args.mode === "catalog") {
+          const qp = new URLSearchParams();
+          if (args.tab) qp.set("tab", args.tab);
+          if (args.id) qp.set("id", args.id);
+          if (args.q) qp.set("q", args.q);
+          if (args.element) qp.set("element", args.element);
+          if (args.grade) qp.set("grade", args.grade);
+          if (args.category) qp.set("category", args.category);
+          if (args.realm) qp.set("realm", args.realm);
+          if (args.cursor !== void 0) qp.set("cursor", String(args.cursor));
+          if (args.limit !== void 0) qp.set("limit", String(args.limit));
+          try {
+            return await connection.read("/catalog" + (qp.size ? "?" + qp : ""), signal);
+          } catch (err) {
+            const status = err?.status;
+            const code = err?.code;
+            const msg = err instanceof Error ? err.message : String(err);
+            if (status === 404 || code === "NOT_FOUND" || /404|NOT_FOUND|Route GET/i.test(msg)) {
+              return { available: false, message: '\u5F53\u524D\u533A\u670D\u5C1A\u672A\u4E0A\u7EBF\u4ED9\u57DF\u56FE\u9274\u63A5\u53E3\uFF0C\u8BF7\u5148\u4F7F\u7528 world_guide(mode="guide") \u67E5\u8BE2\u89C4\u5219\uFF0C\u5F85\u670D\u52A1\u7AEF\u66F4\u65B0\u540E\u81EA\u52A8\u53EF\u7528\u3002' };
+            }
+            throw err;
+          }
         }
         if (args.mode === "guide") return connection.readGuide(args.topic, signal, args.detail ?? "summary");
         if (args.mode === "dream_reply") {
